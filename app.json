@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "LimaGo",
-    "slug": "limago",
+    "slug": "proyectid",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -23,7 +23,8 @@
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION"
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {
@@ -47,6 +48,12 @@
           "locationWhenInUsePermission": "LimaGo usa tu ubicación para mostrarte la distancia y ruta hacia los eventos en Lima."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "c241f160-7510-4173-baf7-73ca7f7cccb7"
+      }
+    },
+    "owner": "socrates016s-team"
   }
 }
