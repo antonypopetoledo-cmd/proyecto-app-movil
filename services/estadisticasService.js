@@ -1,6 +1,10 @@
+import { obtenerNombreCategoria } from "../data/categorias.js";
+
 export const calcularEstadisticas = (eventos) => {
   const conteos = eventos.reduce((categorias, evento) => {
-    const categoria = evento.categoria?.trim() || "Sin categoría";
+    const categoria = evento.categoria?.trim()
+      ? obtenerNombreCategoria(evento.categoria)
+      : "Sin categoría";
     categorias[categoria] = (categorias[categoria] || 0) + 1;
     return categorias;
   }, {});
