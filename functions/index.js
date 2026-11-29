@@ -8,7 +8,7 @@ const { getAuth } = require("firebase-admin/auth");
 initializeApp();
 const db = getFirestore();
 
-const EMAILJS_PRIVATE_KEY = defineSecret("RhtYVqJ4YZF__x7lt8uko");
+const EMAILJS_PRIVATE_KEY = defineSecret("EMAILJS_PRIVATE_KEY");
 
 const EMAILJS = {
   serviceId: "service_ecypchi",
