@@ -46,7 +46,8 @@
         {
           "locationWhenInUsePermission": "LimaGo usa tu ubicación para mostrarte la distancia y ruta hacia los eventos en Lima."
         }
-      ]
+      ],
+      "expo-font"
     ],
     "extra": {
       "eas": {
