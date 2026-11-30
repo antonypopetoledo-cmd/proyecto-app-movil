@@ -48,7 +48,7 @@ npx expo start
 
 | Rol | Correo electrónico | Contraseña |
 | :--- | :--- | :--- |
-| **Usuario** | `jamieam1103@gmail.com` | `jay123456` |
+| **Usuario** | `jamieam1103@gmail.com` | `...` |
 | **Usuario** | `brandon09@gmail.com` | `...` |
 | **Usuario** | `antonypopetoledo@gmail.com` | `...` |
 | **Administrador** | `admin@gmail.com` | `admin123` |
