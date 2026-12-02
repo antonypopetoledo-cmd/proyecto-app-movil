@@ -219,74 +219,58 @@ export default function DetalleEventoScreen({ route, navigation, sesion }) {
   };
 
 
+  // Evita que una operación lenta (GPS, geocodificación) deje el botón "congelado"
+  const conTimeout = (promesa, ms) =>
+    Promise.race([
+      promesa,
+      new Promise((resolver) => setTimeout(() => resolver(null), ms)),
+    ]);
+
   const abrirMapa = async () => {
-    let permiso;
+    const lugar = evento.lugar?.trim();
+    if (!lugar) {
+      Alert.alert("Mapa", "Este evento no tiene un lugar registrado.");
+      return;
+    }
+
+    // 1) Pide permiso de ubicación. Si lo niega, igual se abre el mapa.
+    let permisoConcedido = false;
     try {
-      permiso = await Location.requestForegroundPermissionsAsync();
+      const permiso = await Location.requestForegroundPermissionsAsync();
+      permisoConcedido = permiso.granted;
     } catch (e) {
-      Alert.alert(
-        "Permiso de ubicación",
-        "No se pudo solicitar el permiso de ubicación.",
-      );
-      return;
+      permisoConcedido = false;
     }
 
-    if (!permiso.granted) {
-      Alert.alert(
-        "Permiso de ubicación",
-        "Necesitamos tu ubicación para mostrar la ruta hasta el evento.",
-      );
-      return;
-    }
+    // 2) Ubicación y destino en paralelo, con límite de tiempo para no colgarse
+    const [origen, destinoGeo] = await Promise.all([
+      permisoConcedido
+        ? conTimeout(obtenerUbicacionRapida().catch(() => null), 4000)
+        : Promise.resolve(null),
+      coordenadasEvento || coordenadasPorLugar.get(lugar)
+        ? Promise.resolve(coordenadasEvento || coordenadasPorLugar.get(lugar))
+        : conTimeout(obtenerCoordenadasEvento(), 4000),
+    ]);
 
-    try {
-      const serviciosActivos = await Location.hasServicesEnabledAsync();
-      if (!serviciosActivos) {
-        Alert.alert(
-          "Ubicación desactivada",
-          "Activa la ubicación del emulador o del teléfono y vuelve a intentarlo.",
-        );
-        return;
-      }
-    } catch (e) {
-      Alert.alert(
-        "No se pudo comprobar la ubicación",
-        "Verifica que la ubicación del dispositivo esté activa.",
-      );
-      return;
-    }
-
-    let origen;
-    let destino;
-    try {
-      const [posicion, coordenadasDestino] = await Promise.all([
-        Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
-        }),
-        coordenadasEvento || obtenerCoordenadasEvento(),
-      ]);
-      destino = coordenadasDestino;
-      origen = {
-        latitude: posicion.coords.latitude,
-        longitude: posicion.coords.longitude,
-      };
+    // 3) Actualiza la distancia que se muestra en pantalla (si se pudo calcular)
+    if (coordenadasValidas(origen)) {
       setUbicacionActual(origen);
-
-      setDistancia(calcularDistanciaMetros(origen, destino));
-    } catch (e) {
-      Alert.alert(
-        "No se pudo obtener tu ubicación",
-        "Configura una ubicación en el emulador o activa el GPS del dispositivo.",
-      );
-      return;
+      if (coordenadasValidas(destinoGeo)) {
+        setDistancia(calcularDistanciaMetros(origen, destinoGeo));
+      }
     }
 
-    const origenTexto = encodeURIComponent(`${origen.latitude},${origen.longitude}`);
+    // 4) Abre Google Maps. Sin origen, Maps usa la ubicación actual por su cuenta.
     const destinoTexto = encodeURIComponent(
-      destino ? `${destino.latitude},${destino.longitude}` : evento.lugar,
+      coordenadasValidas(destinoGeo)
+        ? `${destinoGeo.latitude},${destinoGeo.longitude}`
+        : `${lugar}, Lima, Perú`,
     );
+    const origenParam = coordenadasValidas(origen)
+      ? `&origin=${encodeURIComponent(`${origen.latitude},${origen.longitude}`)}`
+      : "";
     const urlMapa =
-      `https://www.google.com/maps/dir/?api=1&origin=${origenTexto}` +
+      `https://www.google.com/maps/dir/?api=1${origenParam}` +
       `&destination=${destinoTexto}&travelmode=driving`;
 
     try {
